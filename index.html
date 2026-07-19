@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#7c6af7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MrEntrepreneur">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<title>MrEntrepreneur Daily Schedule</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+
+:root {
+  --bg:#0a0a0f; --surface:#12121a; --card:#1a1a26; --border:#2a2a3d;
+  --accent:#7c6af7; --accent2:#4ecca3; --gold:#f0c040; --red:#f07060;
+  --text:#e8e8f0; --muted:#6b6b8a; --done-bg:#1a2e22; --done-border:#2d5c3a;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Space Grotesk',sans-serif;min-height:100vh;padding:14px 13px 60px;}
+
+/* HEADER */
+header{text-align:center;padding:18px 0 14px;border-bottom:1px solid var(--border);margin-bottom:16px;}
+header h1{font-size:1.4rem;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+header p{color:var(--muted);font-size:0.76rem;margin-top:3px;}
+.date-display{font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:var(--accent2);margin-top:5px;}
+
+/* TABS */
+.tabs{display:flex;gap:6px;margin-bottom:16px;}
+.tab{flex:1;padding:9px 4px;background:var(--surface);border:1px solid var(--border);border-radius:9px;color:var(--muted);font-family:'Space Grotesk',sans-serif;font-size:0.78rem;font-weight:600;cursor:pointer;transition:all .2s;text-align:center;}
+.tab.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+
+/* PROGRESS */
+.progress-wrap{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:13px;margin-bottom:16px;}
+.progress-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.progress-label{font-size:0.76rem;color:var(--muted);font-family:'JetBrains Mono',monospace;}
+.progress-count{font-size:1rem;font-weight:700;color:var(--accent2);font-family:'JetBrains Mono',monospace;}
+.progress-bar-bg{background:var(--border);border-radius:99px;height:7px;overflow:hidden;}
+.progress-bar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .4s ease;}
+.motivation{text-align:center;margin-top:7px;font-size:0.76rem;color:var(--gold);min-height:17px;}
+
+/* NOTIFICATION BANNER */
+.notif-banner{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:11px 13px;margin-bottom:14px;display:flex;align-items:center;gap:10px;font-size:0.8rem;}
+.notif-banner button{margin-left:auto;background:var(--accent);border:none;color:#fff;padding:6px 12px;border-radius:7px;font-family:'Space Grotesk',sans-serif;font-size:0.76rem;font-weight:600;cursor:pointer;white-space:nowrap;}
+.notif-on{border-color:var(--accent2);color:var(--accent2);}
+
+/* SECTION */
+.section{margin-bottom:15px;}
+.section-header{display:flex;align-items:center;justify-content:space-between;padding:7px 11px;background:var(--surface);border-radius:8px;margin-bottom:7px;border-left:3px solid var(--accent);}
+.section-header.night{border-left-color:#6b4fa0;}
+.section-header.fajr{border-left-color:#4a6fa0;}
+.section-header.morning{border-left-color:#f0c040;}
+.section-header.afternoon{border-left-color:#f07040;}
+.section-header.evening{border-left-color:#a04080;}
+.section-header.custom{border-left-color:var(--accent2);}
+.section-title{font-size:0.7rem;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);font-family:'JetBrains Mono',monospace;}
+
+/* TASK */
+.task{display:flex;align-items:center;gap:9px;padding:10px 11px;background:var(--card);border:1px solid var(--border);border-radius:10px;margin-bottom:5px;transition:all .2s;position:relative;}
+.task.done{background:var(--done-bg);border-color:var(--done-border);}
+.task.done .task-name{text-decoration:line-through;color:var(--muted);}
+.task.done .task-time{color:var(--muted);}
+
+.checkbox{width:21px;height:21px;border-radius:6px;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s;font-size:12px;cursor:pointer;}
+.task.done .checkbox{background:var(--accent2);border-color:var(--accent2);color:#0a0a0f;}
+
+.task-emoji{font-size:1.05rem;flex-shrink:0;cursor:pointer;}
+.task-info{flex:1;min-width:0;cursor:pointer;}
+.task-name{font-size:0.84rem;font-weight:500;color:var(--text);}
+.task-time{font-size:0.69rem;color:var(--accent);font-family:'JetBrains Mono',monospace;margin-top:2px;}
+
+.task-actions{display:flex;gap:4px;flex-shrink:0;}
+.icon-btn{background:none;border:none;font-size:0.95rem;cursor:pointer;padding:3px 5px;border-radius:5px;transition:background .2s;line-height:1;}
+.icon-btn:hover{background:var(--border);}
+.icon-btn.del:hover{color:var(--red);}
+
+/* MANAGE TAB */
+.manage-section{margin-bottom:18px;}
+.manage-section h3{font-size:0.72rem;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:var(--accent2);font-family:'JetBrains Mono',monospace;margin-bottom:10px;padding:6px 10px;background:var(--surface);border-radius:7px;}
+
+.manage-task{display:flex;align-items:center;gap:8px;padding:9px 11px;background:var(--card);border:1px solid var(--border);border-radius:9px;margin-bottom:5px;}
+.manage-task .task-info{flex:1;min-width:0;}
+.manage-task .task-name{font-size:0.83rem;font-weight:500;}
+.manage-task .task-time{font-size:0.69rem;color:var(--accent);font-family:'JetBrains Mono',monospace;margin-top:1px;}
+
+/* FORM */
+.form-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:16px;}
+.form-card h3{font-size:0.76rem;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:var(--accent2);font-family:'JetBrains Mono',monospace;margin-bottom:12px;}
+.form-row{display:flex;gap:7px;margin-bottom:8px;flex-wrap:wrap;}
+.f-input{background:var(--card);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'Space Grotesk',sans-serif;font-size:0.83rem;padding:9px 10px;outline:none;transition:border-color .2s;}
+.f-input:focus{border-color:var(--accent);}
+.f-input.fi-emoji{width:58px;text-align:center;}
+.f-input.fi-name{flex:1;min-width:130px;}
+.f-input.fi-time{width:108px;}
+.f-input.fi-section{flex:1;min-width:110px;}
+.f-select{background:var(--card);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'Space Grotesk',sans-serif;font-size:0.83rem;padding:9px 10px;outline:none;flex:1;}
+.f-select:focus{border-color:var(--accent);}
+
+.btn-primary{width:100%;padding:10px;background:linear-gradient(135deg,var(--accent),#5a4fd4);border:none;border-radius:8px;color:#fff;font-family:'Space Grotesk',sans-serif;font-size:0.83rem;font-weight:600;cursor:pointer;transition:opacity .2s;}
+.btn-primary:hover{opacity:.85;}
+.btn-secondary{width:100%;padding:10px;background:transparent;border:1px solid var(--border);border-radius:8px;color:var(--muted);font-family:'Space Grotesk',sans-serif;font-size:0.83rem;cursor:pointer;transition:all .2s;margin-top:8px;}
+.btn-secondary:hover{border-color:var(--red);color:var(--red);}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:100;align-items:center;justify-content:center;padding:20px;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px;width:100%;max-width:360px;}
+.modal h3{font-size:0.95rem;font-weight:700;margin-bottom:14px;color:var(--accent2);}
+.modal .f-input{width:100%;margin-bottom:9px;display:block;}
+.modal-btns{display:flex;gap:8px;margin-top:4px;}
+.modal-btns button{flex:1;padding:10px;border-radius:8px;font-family:'Space Grotesk',sans-serif;font-size:0.83rem;font-weight:600;cursor:pointer;border:none;}
+.btn-save{background:var(--accent);color:#fff;}
+.btn-cancel{background:var(--border);color:var(--text);}
+
+/* TOAST */
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(60px);background:var(--accent2);color:#0a0a0f;padding:8px 20px;border-radius:99px;font-size:0.78rem;font-weight:600;pointer-events:none;transition:transform .3s ease;z-index:999;white-space:nowrap;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>⚡ MrEntrepreneur</h1>
+  <p>Web3 Security Researcher • Content Creator • Ghostwriter</p>
+  <div class="date-display" id="dateDisplay"></div>
+</header>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('today')">📋 Today</button>
+  <button class="tab" onclick="switchTab('manage')">⚙️ Manage Goals</button>
+</div>
+
+<!-- TODAY TAB -->
+<div id="tab-today">
+  <div id="notifBanner" class="notif-banner">
+    <span>🔔 Enable notifications to get reminders</span>
+    <button onclick="requestNotifications()">Enable</button>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-top">
+      <span class="progress-label">Daily Progress</span>
+      <span class="progress-count" id="progressCount">0 / 0</span>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progressBar" style="width:0%"></div>
+    </div>
+    <div class="motivation" id="motivation"></div>
+  </div>
+
+  <div id="scheduleContainer"></div>
+  <button class="btn-secondary" onclick="resetDay()">🔄 Reset Checkboxes for New Day</button>
+</div>
+
+<!-- MANAGE TAB -->
+<div id="tab-manage" style="display:none">
+  <div class="form-card">
+    <h3>➕ Add New Goal</h3>
+    <div class="form-row">
+      <input class="f-input fi-emoji" id="newEmoji" placeholder="🎯" maxlength="2">
+      <input class="f-input fi-name" id="newName" placeholder="Goal name...">
+    </div>
+    <div class="form-row">
+      <input class="f-input fi-time" id="newTime" placeholder="e.g. 2:00 PM">
+      <select class="f-select" id="newSection">
+        <option value="night">🌙 Night</option>
+        <option value="fajr">🌅 Early Morning</option>
+        <option value="morning">☀️ Morning</option>
+        <option value="afternoon">🌞 Afternoon</option>
+        <option value="evening" selected>🌆 Evening</option>
+        <option value="custom">⭐ My Custom Goals</option>
+      </select>
+    </div>
+    <button class="btn-primary" onclick="addTask()">Add Goal</button>
+  </div>
+
+  <div id="manageContainer"></div>
+</div>
+
+<!-- EDIT MODAL -->
+<div class="modal-overlay" id="editModal">
+  <div class="modal">
+    <h3>✏️ Edit Goal</h3>
+    <input class="f-input" id="editEmoji" placeholder="Emoji" maxlength="2" style="width:70px;margin-bottom:9px;">
+    <input class="f-input" id="editName" placeholder="Goal name..." style="width:100%;margin-bottom:9px;">
+    <input class="f-input" id="editTime" placeholder="Time e.g. 2:00 PM" style="width:100%;margin-bottom:9px;">
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-save" onclick="saveEdit()">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────
+const SECTIONS = {
+  night:     { label:'🌙 Night',         cls:'night' },
+  fajr:      { label:'🌅 Early Morning', cls:'fajr' },
+  morning:   { label:'☀️ Morning',       cls:'morning' },
+  afternoon: { label:'🌞 Afternoon',     cls:'afternoon' },
+  evening:   { label:'🌆 Evening',       cls:'evening' },
+  custom:    { label:'⭐ My Custom Goals',cls:'custom' },
+};
+
+const DEFAULT_TASKS = [
+  // NIGHT
+  {id:'wash_plates', section:'night',     time:'8:50 PM',  emoji:'🍽️', name:'Wash plates from earlier'},
+  {id:'cook',        section:'night',     time:'9:00 PM',  emoji:'🍳', name:'Cook dinner + next day food'},
+  {id:'eat_night',   section:'night',     time:'9:45 PM',  emoji:'🥘', name:'Eat dinner'},
+  {id:'quran_night', section:'night',     time:'10:15 PM', emoji:'📖', name:'Quran recitation (15–20 mins)'},
+  {id:'adhkar_night',section:'night',     time:'10:35 PM', emoji:'🤲', name:'Evening Adhkar'},
+  {id:'sleep_night', section:'night',     time:'11:00 PM', emoji:'💤', name:'SLEEP'},
+  // FAJR
+  {id:'tahajjud',    section:'fajr',      time:'4:20 AM',  emoji:'🌙', name:'Wake up — Tahajjud prayer'},
+  {id:'quran_fajr',  section:'fajr',      time:'4:50 AM',  emoji:'📖', name:'Quran recitation (15 mins)'},
+  {id:'sleep_fajr',  section:'fajr',      time:'5:10 AM',  emoji:'😴', name:'Sleep again'},
+  {id:'fajr_prayer', section:'fajr',      time:'5:37 AM',  emoji:'🕌', name:'Fajr prayer'},
+  {id:'morn_adhkar', section:'fajr',      time:'6:05 AM',  emoji:'🤲', name:'Morning Adhkar'},
+  {id:'sleep2',      section:'fajr',      time:'6:20 AM',  emoji:'😴', name:'Sleep till 10:00 AM'},
+  // MORNING
+  {id:'wakeup',      section:'morning',   time:'10:00 AM', emoji:'⏰', name:'Wake up properly'},
+  {id:'freshen',     section:'morning',   time:'10:10 AM', emoji:'🦷', name:'Freshen up + breakfast'},
+  {id:'cyber',       section:'morning',   time:'10:30 AM', emoji:'💀', name:'Cybersecurity Learning (1.5 hrs)'},
+  {id:'bath',        section:'morning',   time:'12:00 PM', emoji:'🛁', name:'Bath + get fresh'},
+  // AFTERNOON
+  {id:'lunch',       section:'afternoon', time:'12:30 PM', emoji:'🍽️', name:'Eat afternoon food'},
+  {id:'dhuhr',       section:'afternoon', time:'1:00 PM',  emoji:'🕌', name:'Dhuhr prayer'},
+  {id:'ghostwrite',  section:'afternoon', time:'1:20 PM',  emoji:'✍️', name:'Ghostwriting — Blood Moon (2 hrs)'},
+  {id:'money',       section:'afternoon', time:'3:20 PM',  emoji:'💰', name:'Money Scouting (gigs, bounties, opps)'},
+  {id:'asr',         section:'afternoon', time:'4:14 PM',  emoji:'🕌', name:'Asr prayer'},
+  {id:'eve_adhkar',  section:'afternoon', time:'4:30 PM',  emoji:'🤲', name:'Evening Adhkar'},
+  {id:'quran_eve',   section:'afternoon', time:'4:45 PM',  emoji:'📖', name:'Quran recitation (15–20 mins)'},
+  // EVENING
+  {id:'youtube',     section:'evening',   time:'5:05 PM',  emoji:'🎬', name:'YouTube / Content Creation (Islamic stories & AI videos)'},
+  {id:'freetime',    section:'evening',   time:'6:30 PM',  emoji:'🎮', name:'Free time — games, chat, relax'},
+  {id:'maghrib',     section:'evening',   time:'7:07 PM',  emoji:'🕌', name:'Maghrib prayer'},
+  {id:'winddown',    section:'evening',   time:'7:20 PM',  emoji:'🌙', name:'Evening wind down'},
+  {id:'isha',        section:'evening',   time:'8:22 PM',  emoji:'🕌', name:'Isha prayer'},
+  {id:'relax',       section:'evening',   time:'8:40 PM',  emoji:'🎮', name:'Relax — games, chat, YouTube'},
+];
+
+// ── STORAGE ───────────────────────────────────────────────────
+const S_STATE   = 'me_state_v3';
+const S_DATE    = 'me_date_v3';
+const S_TASKS   = 'me_tasks_v3';
+
+function todayStr(){ return new Date().toDateString(); }
+
+function loadState(){
+  if(localStorage.getItem(S_DATE) !== todayStr()){
+    localStorage.removeItem(S_STATE);
+    localStorage.setItem(S_DATE, todayStr());
+  }
+  try{ return JSON.parse(localStorage.getItem(S_STATE))||{}; }catch{ return {}; }
+}
+function saveState(){ localStorage.setItem(S_STATE, JSON.stringify(state)); }
+
+function loadTasks(){
+  try{
+    const saved = JSON.parse(localStorage.getItem(S_TASKS));
+    return saved || JSON.parse(JSON.stringify(DEFAULT_TASKS));
+  }catch{ return JSON.parse(JSON.stringify(DEFAULT_TASKS)); }
+}
+function saveTasks(){ localStorage.setItem(S_TASKS, JSON.stringify(tasks)); }
+
+let state = loadState();
+let tasks = loadTasks();
+let editingId = null;
+let currentTab = 'today';
+let notifTimers = [];
+
+// ── NOTIFICATIONS ─────────────────────────────────────────────
+async function requestNotifications(){
+  if(!('Notification' in window)){ showToast('Notifications not supported'); return; }
+  const perm = await Notification.requestPermission();
+  if(perm === 'granted'){
+    updateNotifBanner();
+    scheduleAllNotifications();
+    showToast('Notifications enabled! 🔔');
+  } else {
+    showToast('Notification permission denied');
+  }
+}
+
+function updateNotifBanner(){
+  const banner = document.getElementById('notifBanner');
+  if(!banner) return;
+  if(Notification.permission === 'granted'){
+    banner.innerHTML = '<span class="notif-on">🔔 Notifications ON — you\'ll be reminded for every task!</span>';
+  }
+}
+
+function parseTime(timeStr){
+  // e.g. "4:20 AM", "10:30 PM"
+  const m = timeStr.match(/(\d+):(\d+)\s*(AM|PM)/i);
+  if(!m) return null;
+  let h = parseInt(m[1]);
+  const min = parseInt(m[2]);
+  const ap = m[3].toUpperCase();
+  if(ap === 'PM' && h !== 12) h += 12;
+  if(ap === 'AM' && h === 12) h = 0;
+  return { h, min };
+}
+
+function scheduleAllNotifications(){
+  // Clear existing timers
+  notifTimers.forEach(t => clearTimeout(t));
+  notifTimers = [];
+  if(Notification.permission !== 'granted') return;
+
+  const now = new Date();
+  tasks.forEach(task => {
+    const parsed = parseTime(task.time);
+    if(!parsed) return;
+    const target = new Date();
+    target.setHours(parsed.h, parsed.min, 0, 0);
+    const diff = target - now;
+    if(diff > 0 && diff < 24 * 60 * 60 * 1000){
+      const t = setTimeout(() => {
+        new Notification(`⏰ ${task.emoji} ${task.time}`, {
+          body: task.name,
+          icon: './icon-192.png',
+          badge: './icon-192.png',
+          vibrate: [200, 100, 200],
+          tag: task.id,
+        });
+      }, diff);
+      notifTimers.push(t);
+    }
+  });
+}
+
+// ── HELPERS ───────────────────────────────────────────────────
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=> t.classList.remove('show'), 2200);
+}
+
+function tasksBySection(){
+  const map = {};
+  Object.keys(SECTIONS).forEach(k => map[k] = []);
+  tasks.forEach(t => {
+    const s = t.section || 'custom';
+    if(!map[s]) map[s] = [];
+    map[s].push(t);
+  });
+  return map;
+}
+
+// ── RENDER TODAY ──────────────────────────────────────────────
+function renderToday(){
+  const container = document.getElementById('scheduleContainer');
+  container.innerHTML = '';
+  const grouped = tasksBySection();
+
+  Object.entries(SECTIONS).forEach(([key, sec]) => {
+    const list = grouped[key] || [];
+    if(!list.length) return;
+
+    const div = document.createElement('div');
+    div.className = 'section';
+
+    div.innerHTML = `<div class="section-header ${sec.cls}"><span class="section-title">${sec.label}</span></div>`;
+
+    list.forEach(task => {
+      const done = !!state[task.id];
+      const taskEl = document.createElement('div');
+      taskEl.className = 'task' + (done ? ' done' : '');
+      taskEl.innerHTML = `
+        <div class="checkbox">${done ? '✓' : ''}</div>
+        <span class="task-emoji">${task.emoji||'🎯'}</span>
+        <div class="task-info">
+          <div class="task-name">${task.name}</div>
+          <div class="task-time">${task.time}</div>
+        </div>
+      `;
+      taskEl.addEventListener('click', () => toggleTask(task.id));
+      div.appendChild(taskEl);
+    });
+
+    container.appendChild(div);
+  });
+
+  updateProgress();
+  updateNotifBanner();
+}
+
+// ── RENDER MANAGE ─────────────────────────────────────────────
+function renderManage(){
+  const container = document.getElementById('manageContainer');
+  container.innerHTML = '';
+  const grouped = tasksBySection();
+
+  Object.entries(SECTIONS).forEach(([key, sec]) => {
+    const list = grouped[key] || [];
+    if(!list.length) return;
+
+    const div = document.createElement('div');
+    div.className = 'manage-section';
+    div.innerHTML = `<h3>${sec.label}</h3>`;
+
+    list.forEach(task => {
+      const row = document.createElement('div');
+      row.className = 'manage-task';
+      row.innerHTML = `
+        <span style="font-size:1.1rem">${task.emoji||'🎯'}</span>
+        <div class="task-info">
+          <div class="task-name">${task.name}</div>
+          <div class="task-time">${task.time}</div>
+        </div>
+        <div class="task-actions">
+          <button class="icon-btn" title="Edit" onclick="openEdit('${task.id}')">✏️</button>
+          <button class="icon-btn del" title="Delete" onclick="deleteTask('${task.id}')">🗑</button>
+        </div>
+      `;
+      div.appendChild(row);
+    });
+
+    container.appendChild(div);
+  });
+}
+
+// ── PROGRESS ──────────────────────────────────────────────────
+function updateProgress(){
+  const total = tasks.length;
+  const done  = tasks.filter(t => state[t.id]).length;
+  const pct   = total ? Math.round((done/total)*100) : 0;
+  document.getElementById('progressCount').textContent = `${done} / ${total}`;
+  document.getElementById('progressBar').style.width   = pct + '%';
+  const msgs = [
+    [0,'Bismillah — let\'s have a great day! 🤲'],
+    [10,'You\'ve started! Keep going 💪'],
+    [25,'Good momentum MrEntrepreneur! 🔥'],
+    [50,'Halfway there — amazing! 🚀'],
+    [75,'Almost done — finish strong! 💀⚡'],
+    [90,'So close to a perfect day! 🏆'],
+    [100,'PERFECT DAY! Alhamdulillah 🥹🎉'],
+  ];
+  const msg = [...msgs].reverse().find(([t])=> pct >= t);
+  document.getElementById('motivation').textContent = msg ? msg[1] : '';
+}
+
+// ── ACTIONS ───────────────────────────────────────────────────
+function toggleTask(id){
+  state[id] = !state[id];
+  saveState();
+  renderToday();
+}
+
+function addTask(){
+  const name    = document.getElementById('newName').value.trim();
+  const time    = document.getElementById('newTime').value.trim();
+  const emoji   = document.getElementById('newEmoji').value.trim() || '🎯';
+  const section = document.getElementById('newSection').value;
+  if(!name){ showToast('Enter a goal name'); return; }
+  if(!time){ showToast('Enter a time'); return; }
+  tasks.push({ id:'custom_'+Date.now(), section, time, emoji, name });
+  saveTasks();
+  document.getElementById('newName').value  = '';
+  document.getElementById('newTime').value  = '';
+  document.getElementById('newEmoji').value = '';
+  scheduleAllNotifications();
+  showToast('Goal added! ✅');
+  renderManage();
+}
+
+function deleteTask(id){
+  if(!confirm('Remove this goal?')) return;
+  tasks = tasks.filter(t => t.id !== id);
+  delete state[id];
+  saveTasks(); saveState();
+  scheduleAllNotifications();
+  showToast('Goal removed 🗑');
+  renderManage();
+  renderToday();
+}
+
+function openEdit(id){
+  const task = tasks.find(t => t.id === id);
+  if(!task) return;
+  editingId = id;
+  document.getElementById('editEmoji').value = task.emoji || '';
+  document.getElementById('editName').value  = task.name;
+  document.getElementById('editTime').value  = task.time;
+  document.getElementById('editModal').classList.add('open');
+}
+
+function closeModal(){
+  document.getElementById('editModal').classList.remove('open');
+  editingId = null;
+}
+
+function saveEdit(){
+  if(!editingId) return;
+  const task = tasks.find(t => t.id === editingId);
+  if(!task){ closeModal(); return; }
+  const name  = document.getElementById('editName').value.trim();
+  const time  = document.getElementById('editTime').value.trim();
+  const emoji = document.getElementById('editEmoji').value.trim() || task.emoji;
+  if(!name){ showToast('Name cannot be empty'); return; }
+  if(!time){ showToast('Time cannot be empty'); return; }
+  task.name  = name;
+  task.time  = time;
+  task.emoji = emoji;
+  saveTasks();
+  scheduleAllNotifications();
+  closeModal();
+  showToast('Goal updated ✅');
+  renderManage();
+  renderToday();
+}
+
+// ── TABS ──────────────────────────────────────────────────────
+function switchTab(tab){
+  currentTab = tab;
+  document.getElementById('tab-today').style.display  = tab==='today'  ? '' : 'none';
+  document.getElementById('tab-manage').style.display = tab==='manage' ? '' : 'none';
+  document.querySelectorAll('.tab').forEach((el,i)=>{
+    el.classList.toggle('active', (i===0&&tab==='today')||(i===1&&tab==='manage'));
+  });
+  if(tab==='manage') renderManage();
+}
+
+function resetDay(){
+  if(confirm('Reset all checkboxes for a new day? Goals stay.')){
+    state = {};
+    localStorage.removeItem(S_STATE);
+    localStorage.setItem(S_DATE, todayStr());
+    showToast('New day — Bismillah! 🌅');
+    renderToday();
+  }
+}
+
+// Close modal on overlay click
+document.getElementById('editModal').addEventListener('click', function(e){
+  if(e.target === this) closeModal();
+});
+
+// ── INIT ──────────────────────────────────────────────────────
+document.getElementById('dateDisplay').textContent = new Date().toLocaleDateString('en-US',{
+  weekday:'long', year:'numeric', month:'long', day:'numeric'
+});
+
+// Register service worker
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('./sw.js').catch(()=>{});
+}
+
+if(Notification.permission === 'granted') scheduleAllNotifications();
+
+renderToday();
+</script>
+</body>
+</html>
